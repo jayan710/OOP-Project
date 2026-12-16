@@ -25,7 +25,7 @@ public class PhysicalProduct extends Product implements Discountable {
 
     @Override
     public String getSummary() {
-        return "";
+        return "Physical: " + getName() + " | Weight: " + weightKg + " kg";
     }
 
     // (b) Full constructor

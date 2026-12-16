@@ -1,5 +1,5 @@
 @startuml
-class Product {
+abstract class Product {
 - id : Long
 - name : String
 - price : double
@@ -9,25 +9,53 @@ class Product {
 + setId(id : Long) : void
 + setName(name : String) : void
 + setPrice(price : double) : void
++ {abstract} getSummary() : String
+}
+interface ProductRepository {
++ findAll() : List<Product>
++ findById(id : Long) : Optional<Product>
++ save(product : Product) : Product
++ delete(id : Long) : void
+}
+class InMemoryProductRepository {
+- store : Map<Long, Product>
+- nextId : Long
 }
 class ProductService {
-- products : List<Product>
-- nextId : Long
-+ getAllProducts() : List<Product>
-+ getProductById(id : Long) : Optional<Product>
-+ addProduct(product : Product) : Product
-+ deleteProduct(id : Long) : void
-+ findByName(name : String) : List<Product>
-}
-class ProductController {
-- productService : ProductService
+- productRepository : ProductRepository
 + getAllProducts() : List<Product>
 + getProductById(id : Long) : Product
 + addProduct(product : Product) : Product
 + deleteProduct(id : Long) : void
++ findByName(name : String) : List<Product>
++ getAllSummaries() : List<String>
 }
+class ProductController {
+- productService : ProductService
++ getAll() : List<Product>
++ getById(id : Long) : Product
++ add(product : DigitalProduct) : Product
++ delete(id : Long) : void
++ search(name : String) : List<Product>
++ summaries() : List<String>
+}
+class ProductNotFoundException
+class GlobalExceptionHandler {
++ handleNotFound(ex : ProductNotFoundException) : ResponseEntity<ErrorResponse>
+}
+class ErrorResponse {
+- message : String
+- status : int
+- timestamp : LocalDateTime
+}
+' <|.. realisation (implements): DASHED line, hollow triangle
+ProductRepository <|.. InMemoryProductRepository
 ' ..> is a dependency: DASHED line, open arrow
 ProductController ..> ProductService
+ProductService ..> ProductRepository
+ProductService ..> ProductNotFoundException
+GlobalExceptionHandler ..> ProductNotFoundException
+GlobalExceptionHandler ..> ErrorResponse
 ' --> is an association: SOLID line
-ProductService --> Product
+InMemoryProductRepository --> Product
 @enduml
